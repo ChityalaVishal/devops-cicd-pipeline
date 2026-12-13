@@ -60,4 +60,4 @@ jobs:
           echo "$TOKEN" | $SSH "docker login ghcr.io -u ${{ github.actor }} --password-stdin"
           $SSH "docker pull $IMAGE && (docker rm -f web || true) && docker run -d --name web --restart unless-stopped -p 80:5000 $IMAGE && docker logout ghcr.io"
           sleep 5
-          curl --fail http://$HOST/health
+          curl --fail --retry 5 --retry-connrefused "http://$(echo "$HOST" | tr -d "[:space:]")/health"
